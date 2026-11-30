@@ -202,9 +202,9 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <script>
 {
 // ===== ตั้งค่า: วางลิงก์ CSV ของ Google Sheet (Publish to web → CSV) ระหว่างเครื่องหมายคำพูด =====
-const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQLGf7iuhfUMaZTKPjhyYJA0LSNzW9357uPQXi10EnGb3I4-UPHGROTChsszatofI87_PXdoX9j2Yfq/pub?output=csv';
+const SHEET_CSV_URL = '';
 // ===== ตั้งค่า: วางลิงก์ Web app ของ Google Apps Script (ลงท้ายด้วย /exec) สำหรับบันทึกการเบิก =====
-const WITHDRAW_URL = 'https://script.google.com/macros/s/AKfycbzN2gERsFEOF90R5hFL4P80frMP2Ofme_DzTXv3ow-74zgbq6-wWu5KeBYcyeBryskLDg/exec';
+const WITHDRAW_URL = '';
 // ===== แผนกและหมวด: แก้ไข/เพิ่มได้ที่นี่ (แผนกที่ไม่มีหมวดให้ใส่ []) =====
 const DEPTS = {
   'DRY FOOD 1': ['GROCERY', 'WINE'],
@@ -446,6 +446,7 @@ $('fItem').addEventListener('submit',async e=>{
   if(!Number.isInteger(q)||q<1){$('wdErr').textContent='กรุณาใส่จำนวนที่เบิก (จำนวนเต็มตั้งแต่ 1 ขึ้นไป)';$('wdQty').focus();return}
   if(q>m){$('wdErr').textContent=`เบิกเกินจำนวนในตำแหน่ง ${loc} ไม่ได้ (สูงสุด ${m})`;$('wdQty').value=m;$('wdQty').focus();return}
   if(!WITHDRAW_URL){$('wdErr').textContent='ยังไม่ได้ตั้งค่า WITHDRAW_URL ใน index.html — แจ้งผู้ดูแลระบบ';return}
+  if(!/^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[^/]+\/exec\/?$/.test(WITHDRAW_URL)&&!/^(preview:|http:\/\/localhost)/.test(WITHDRAW_URL)){$('wdErr').textContent='WITHDRAW_URL ไม่ใช่ลิงก์ Web app ของ Apps Script (ต้องเป็น https://script.google.com/macros/s/…/exec) — แจ้งผู้ดูแลระบบ';return}
   // same content retried after a failure keeps its doc number, so the Sheet never records it twice
   const key=JSON.stringify([g.i,loc,q,note,profile.name,profile.dept,profile.sub]);
   if(!attempt||attempt.key!==key){const d=new Date();attempt={key,docNo:`WD${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}-${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}-${Math.random().toString(36).slice(2,6).toUpperCase()}`}}
@@ -455,7 +456,7 @@ $('fItem').addEventListener('submit',async e=>{
   $('wdErr').textContent='';setSending(true);
   try{
     const res=await fetch(WITHDRAW_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
-    let j;try{j=await res.json()}catch(_){throw new Error(res.ok?'ระบบรับข้อมูลตอบกลับไม่ถูกต้อง':'ระบบรับข้อมูลขัดข้อง (HTTP '+res.status+')')}
+    let j;try{j=await res.json()}catch(_){throw new Error(res.ok?'Apps Script ตอบกลับไม่ถูกต้อง — ตรวจว่า Deploy เป็น Web app และตั้ง Who has access เป็น Anyone':res.status===405?'ลิงก์ WITHDRAW_URL ไม่ใช่ Apps Script /exec (HTTP 405)':'ระบบรับข้อมูลขัดข้อง (HTTP '+res.status+')')}
     if(!j.ok)throw new Error(j.error||'Sheet ปฏิเสธข้อมูล');
     setSending(false);attempt=null;closeOv('ovItem');
     toast(`เบิกเรียบร้อย ✓ ${g.d} × ${q} จาก ${loc}`);
@@ -467,7 +468,8 @@ $('fItem').addEventListener('submit',async e=>{
 });
 
 // ---------- profile ----------
-let profile=null;try{profile=JSON.parse(localStorage.getItem('tent_profile')||'null')}catch(e){}
+// profile lives only for this tab session: closing the link and opening it again asks for name and department again
+let profile=null;try{localStorage.removeItem('tent_profile');profile=JSON.parse(sessionStorage.getItem('tent_profile')||'null')}catch(e){}
 if(profile&&!(profile.name&&DEPTS[profile.dept]&&(!DEPTS[profile.dept].length||DEPTS[profile.dept].includes(profile.sub))))profile=null;
 const profText=p=>p.dept+(p.sub?' / '+p.sub:'');
 function showWho(){const b=$('whoBtn');if(!profile){b.hidden=true;return}b.hidden=false;b.textContent=`👤 ${profile.name} · ${profText(profile)}`;b.title='เปลี่ยนชื่อหรือแผนก'}
@@ -492,7 +494,7 @@ $('fProfile').addEventListener('submit',e=>{
   if(!dept){$('pErr').textContent='กรุณาเลือกแผนก';return}
   if(DEPTS[dept].length&&!sub){$('pErr').textContent=`กรุณาเลือกหมวดของ ${dept}`;return}
   profile={name,dept,sub:DEPTS[dept].length?sub:''};
-  try{localStorage.setItem('tent_profile',JSON.stringify(profile));localStorage.removeItem('tent_cart');localStorage.removeItem('tent_doc')}catch(x){}
+  try{sessionStorage.setItem('tent_profile',JSON.stringify(profile));localStorage.removeItem('tent_cart');localStorage.removeItem('tent_doc')}catch(x){}
   showWho();closeOv('ovProfile');
 });
 $('whoBtn').addEventListener('click',openProfile);
