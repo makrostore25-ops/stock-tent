@@ -15,6 +15,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f3f2ee,#121416);--card:light-dark(#fff,#1c1f22);--ink:light-dark(#15181b,#eceae4);--mute:light-dark(#5d636a,#9aa1a8);--line:light-dark(#dedbd2,#30343a);--y:#ffd21f;--yi:#15181b;--hit:light-dark(#fff6c7,#3a3410)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid #2a6df4;outline-offset:2px}
@@ -85,6 +86,58 @@ tr.rw{cursor:pointer}tr.rw:hover td{background:var(--hit)}
 .msg.err{background:light-dark(#fde2e1,#4a1a19)}
 .chg{font-size:14px;color:var(--mute);max-height:140px;overflow:auto}
 .status{font-size:13px;font-weight:500}
+.wd{height:40px;padding:0 18px;border:0;border-radius:9px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer;white-space:nowrap}
+.sum{align-items:center}
+td .wd{height:36px;padding:0 12px}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(10,12,14,.55);display:flex;align-items:flex-end;justify-content:center}
+.ov[hidden]{display:none}
+.sheet{background:var(--card);width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));display:grid;gap:12px}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:16px}}
+.sheet h2{margin:0;font-size:20px;line-height:1.25}
+.sheet .sub{color:var(--mute);font-size:14px;margin:-6px 0 0}
+.fl{display:grid;gap:6px;font-size:14px;font-weight:600}
+.fl input,.fl textarea{height:48px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg);font-weight:400}
+.fl textarea{height:72px;padding:10px 12px;resize:vertical}
+.fl input:focus,.fl textarea:focus{border-color:var(--ink);outline:none}
+.pick{display:flex;flex-wrap:wrap;gap:6px;max-height:210px;overflow:auto;padding:2px}
+#cBody{display:grid;gap:12px}
+.pick label{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;cursor:pointer;font-weight:600}
+.pick input{position:absolute;opacity:0;pointer-events:none}
+.pick label:has(input:checked){background:var(--y);border-color:var(--yi);color:#15181b}
+.pick label:has(input:focus-visible){outline:3px solid #2a6df4}
+.qty{display:flex;gap:8px;align-items:stretch}
+.qty button{width:56px;height:56px;border:1.5px solid var(--ink);border-radius:10px;background:none;font-size:24px;cursor:pointer}
+.qty input{flex:1;height:56px;text-align:center;font-size:24px;font-weight:700;border:1.5px solid var(--ink);border-radius:10px;background:var(--bg)}
+.sbtn{height:52px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;font-size:17px;cursor:pointer}
+.sbtn:disabled{opacity:.5;cursor:default}
+.gbtn{height:44px;border:1.5px solid var(--line);border-radius:10px;background:none;cursor:pointer}
+.err{color:light-dark(#b3261e,#ff8a80);font-size:14px;font-weight:500}
+body.hascart main{padding-bottom:90px}
+.cl{display:grid;gap:8px}
+.ci{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;align-items:center}
+.ci .nm{font-size:15px}
+.ci small{color:var(--mute);font-size:13px;grid-column:1}
+.ci .ctl{grid-row:1/3;grid-column:2;display:flex;align-items:center;gap:6px}
+.ci .ctl input{width:72px;height:44px;text-align:center;font-size:18px;font-weight:700;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}
+.ci .ctl button{width:44px;height:44px;border:0;background:none;font-size:20px;cursor:pointer;color:var(--mute)}
+.done{text-align:center;display:grid;gap:8px;padding:8px 0}
+.done b{font-size:22px}
+.who{height:36px;padding:0 12px;border:1.5px solid var(--yi);border-radius:18px;background:rgba(255,255,255,.55);color:#15181b;font-weight:600;font-size:14px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top h1{margin-right:auto}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dgrid label{display:flex;align-items:center;justify-content:center;text-align:center;min-height:56px;padding:6px 10px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;font-weight:600;position:relative}
+.dgrid input{position:absolute;opacity:0;pointer-events:none}
+.dgrid label:has(input:checked){background:var(--y);border-color:var(--yi);color:#15181b}
+.dgrid label:has(input:focus-visible){outline:3px solid #2a6df4}
+.prof{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
+.prof small{display:block;color:var(--mute);font-size:13px}
+.prof button{height:40px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;background:none;cursor:pointer;flex:none}
+.lbox{display:flex;align-items:center;gap:12px;border:1.5px solid var(--yi);border-radius:10px;overflow:hidden;font-weight:500}
+.lbox .c{background:var(--y);color:#15181b;font-weight:700;font-size:20px;padding:10px 14px}
+:root:not([data-theme=light]) .lbox{border-color:light-dark(#15181b,#ffd21f)}
+.lim{font-weight:500;color:var(--mute);margin-left:6px}
+.pick label small{font-weight:400;font-size:12px;margin-left:6px;opacity:.75}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:#1d7a3a;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.25);width:max-content;max-width:calc(100% - 28px);text-align:center}
 .foot{margin-top:24px;font-size:13px;color:var(--mute)}
 @media(max-width:600px){.btn .t{display:none}.btn{padding:0 14px}.count{width:100%;margin-left:0}
 table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7em;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
@@ -93,14 +146,14 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 </head>
 <body>
 <header>
-  <div class="top"><h1>Stock ใน Tent</h1><div class="meta"><span id="meta"></span> <span class="status" id="stat"></span></div></div>
+  <div class="top"><h1>Stock ใน Tent</h1><button type="button" class="who" id="whoBtn" hidden></button><div class="meta"><span id="meta"></span> <span class="status" id="stat"></span></div></div>
   <form class="sbox" id="f" autocomplete="off">
     <div class="inp">
       <input id="q" type="search" inputmode="search" placeholder="ค้นหา Item No / Barcode / ชื่อสินค้า / ตำแหน่ง" aria-label="ค้นหา" autofocus enterkeyhint="search">
       <button type="button" class="clr" id="clr" aria-label="ล้างคำค้น">×</button>
     </div>
     <button type="button" class="adm" id="refresh" title="โหลดข้อมูลล่าสุดจาก Sheet" aria-label="โหลดข้อมูลใหม่">↻</button>
-    <label class="btn" id="scan" hidden title="ถ่ายรูปบาร์โค้ด"><input type="file" accept="image/*" capture="environment" id="file">📷<span class="t"> สแกน</span></label>
+    
   </form>
 </header>
 <section class="panel" id="setup" hidden>
@@ -122,12 +175,43 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="zones" id="zones" role="group" aria-label="โซน"></div>
   <div id="note"></div>
   <div id="out"></div>
-  <p class="foot">Max = จำนวนสูงสุดที่วางได้ในตำแหน่งนั้น (จาก Google Sheet ItemLocation) ไม่ใช่ยอดคงเหลือจริง · กดที่ตำแหน่งเพื่อดูสินค้าทั้งหมดในช่องนั้น · ใช้เครื่องยิงบาร์โค้ดยิงลงช่องค้นหาได้เลย · <button type="button" id="openSetup" style="border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;padding:0;font-size:13px">ตั้งค่าแหล่งข้อมูล</button></p>
+  <p class="foot">Max = จำนวนสูงสุดที่วางได้ในตำแหน่งนั้น (จาก Google Sheet ItemLocation) ไม่ใช่ยอดคงเหลือจริง · แตะที่ตำแหน่งเพื่อเบิกสินค้าจากตำแหน่งนั้น · ใช้เครื่องยิงบาร์โค้ดยิงลงช่องค้นหาได้เลย · <button type="button" id="openSetup" style="border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;padding:0;font-size:13px">ตั้งค่าแหล่งข้อมูล</button></p>
 </main>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="ov" id="ovItem" hidden><form class="sheet" id="fItem" role="dialog" aria-modal="true" aria-labelledby="wdTitle" novalidate>
+  <h2 id="wdTitle"></h2><p class="sub" id="wdSub"></p>
+  <div class="fl"><span>เบิกจากตำแหน่ง</span><div class="lbox" id="wdLocBox"></div></div>
+  <label class="fl" for="wdQty">จำนวนที่เบิก</label>
+  <div class="qty"><button type="button" data-d="-1" aria-label="ลด">−</button><input id="wdQty" type="number" inputmode="numeric" min="1" step="1" required><button type="button" data-d="1" aria-label="เพิ่ม">+</button></div>
+  <label class="fl">หมายเหตุ (ถ้ามี)<input id="wdNote" maxlength="200"></label>
+  <div class="prof" id="wdWho"></div>
+  <div class="err" id="wdErr" role="alert"></div>
+  <button type="submit" class="sbtn" id="wdSend">เบิกและส่งข้อมูล</button>
+  <button type="button" class="gbtn" data-close>ยกเลิก</button>
+</form></div>
+<div class="ov" id="ovProfile" hidden><form class="sheet" id="fProfile" role="dialog" aria-modal="true" aria-labelledby="pTitle" novalidate>
+  <h2 id="pTitle">ข้อมูลผู้ใช้งาน</h2><p class="sub">กรอกชื่อและแผนกก่อนเริ่มใช้งาน ข้อมูลนี้จะใช้เป็นชื่อผู้เบิก</p>
+  <label class="fl">ชื่อ<input id="pName" required autocomplete="name" placeholder="ชื่อ-นามสกุล หรือรหัสพนักงาน"></label>
+  <div class="fl"><span>แผนก</span><div class="dgrid" id="pDept"></div></div>
+  <div class="fl" id="pSubWrap" hidden><span id="pSubLbl">หมวด</span><div class="dgrid" id="pSub"></div></div>
+  <div class="err" id="pErr"></div>
+  <button type="submit" class="sbtn">เริ่มใช้งาน</button>
+  <button type="button" class="gbtn" id="pCancel" data-close hidden>ยกเลิก</button>
+</form></div>
+
 <script>
 {
 // ===== ตั้งค่า: วางลิงก์ CSV ของ Google Sheet (Publish to web → CSV) ระหว่างเครื่องหมายคำพูด =====
-const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQLGf7iuhfUMaZTKPjhyYJA0LSNzW9357uPQXi10EnGb3I4-UPHGROTChsszatofI87_PXdoX9j2Yfq/pub?gid=0&single=true&output=csv';
+const SHEET_CSV_URL = '';
+// ===== ตั้งค่า: วางลิงก์ Web app ของ Google Apps Script (ลงท้ายด้วย /exec) สำหรับบันทึกการเบิก =====
+const WITHDRAW_URL = '';
+// ===== แผนกและหมวด: แก้ไข/เพิ่มได้ที่นี่ (แผนกที่ไม่มีหมวดให้ใส่ []) =====
+const DEPTS = {
+  'DRY FOOD 1': ['GROCERY', 'WINE'],
+  'DRY FOOD 2': ['COSMETIC', 'SNACK'],
+  'NON FOOD 1': [],
+  'NON FOOD 2': []
+};
 // ==========================================================================================
 // Row: {z zone, l location, i itemNo, b barcode, d desc, m maxQty, t updated}
 let loadErr='',rows=[],byItem=new Map(),items=[],zones=[],zc={},cur=null,loaded=false;
@@ -212,15 +296,15 @@ function render(){
       return `<article class="tag${g.s===3?' ex':''}">
         <div class="nm">${hl(g.d,q)}</div>
         <div class="ids"><span>Item No <b>${hl(g.i,q)}</b></span><span>Barcode <b>${hl(g.b,q)}</b></span></div>
-        <div class="locs">${ls.map(x=>`<button type="button" class="loc" data-l="${esc(x.l)}" title="ปรับปรุง ${esc(x.t)}"><span class="c">${esc(x.l)}</span><span class="q">Max ${x.m}</span></button>`).join('')}</div>
-        <div class="sum"><span>${all.length} ตำแหน่ง${partial&&ls.length<all.length?` (แสดง ${ls.length})`:''}</span><span>Max รวม ${g.max.toLocaleString()}</span></div>
+        <div class="locs">${ls.map(x=>`<button type="button" class="loc" data-i="${esc(g.i)}" data-l="${esc(x.l)}" aria-label="เบิก ${esc(g.d)} จากตำแหน่ง ${esc(x.l)}"><span class="c">${esc(x.l)}</span><span class="q">Max ${x.m}</span></button>`).join('')}</div>
+        <div class="sum"><span>${all.length} ตำแหน่ง${partial&&ls.length<all.length?` (แสดง ${ls.length})`:''} · Max รวม ${g.max.toLocaleString()}</span><span>แตะตำแหน่งเพื่อเบิก</span></div>
       </article>`}).join('')+'</div>'+(gs.length>st.lim?`<button type="button" class="more" id="more">แสดงเพิ่ม (${gs.length-st.lim})</button>`:'');
   }else{
     const ls=[...rs].sort((a,b)=>(q?b._s-a._s:0)||a.l.localeCompare(b.l)||a.d.localeCompare(b.d,'th'));
     $('count').textContent=`${ls.length} ตำแหน่ง`;
     const lim=st.lim*4,shown=ls.slice(0,lim);
     out.innerHTML=`<table class="stack"><thead><tr><th>ตำแหน่ง</th><th>สินค้า</th><th>Item No</th><th>Barcode</th><th style="text-align:right">Max</th><th>ปรับปรุง</th></tr></thead><tbody>${
-      shown.map(r=>`<tr class="rw" data-l="${esc(r.l)}"><td class="lc">${hl(r.l,q)}</td><td>${hl(r.d,q)}</td><td>${hl(r.i,q)}</td><td>${hl(r.b,q)}</td><td class="n">${r.m}</td><td>${esc(r.t.slice(0,10))}</td></tr>`).join('')
+      shown.map(r=>`<tr class="rw" data-i="${esc(r.i)}" data-l="${esc(r.l)}" tabindex="0" title="แตะเพื่อเบิก"><td class="lc">${hl(r.l,q)}</td><td>${hl(r.d,q)}</td><td>${hl(r.i,q)}</td><td>${hl(r.b,q)}</td><td class="n">${r.m}</td><td>${esc(r.t.slice(0,10))}</td></tr>`).join('')
     }</tbody></table>`+(ls.length>lim?`<button type="button" class="more" id="more">แสดงเพิ่ม (${ls.length-lim})</button>`:'');
   }
 }
@@ -236,20 +320,8 @@ document.addEventListener('click',e=>{
   if(e.target.id==='more'){st.lim+=60;render();return}
   if(e.target.id==='unloc'){st.loc='';render();return}
   const l=e.target.closest('.loc,tr.rw');
-  if(l){st.loc=l.dataset.l;st.q='';$('q').value='';st.zone='';st.view='loc';render();window.scrollTo({top:0,behavior:'smooth'})}
+  if(l)openItem(l.dataset.i,l.dataset.l);
 });
-if('BarcodeDetector' in window){
-  $('scan').hidden=false;
-  $('file').addEventListener('change',async e=>{
-    const f=e.target.files[0];if(!f)return;
-    try{
-      const det=new BarcodeDetector();const bmp=await createImageBitmap(f);const r=await det.detect(bmp);
-      if(r.length){$('q').value=r[0].rawValue;st.q=r[0].rawValue;st.loc='';render()}
-      else $('note').innerHTML='<div class="note">อ่านบาร์โค้ดจากรูปไม่ได้ ลองถ่ายใหม่ให้ชัดขึ้น หรือพิมพ์ตัวเลขแทน</div>';
-    }catch(x){$('note').innerHTML='<div class="note">อุปกรณ์นี้อ่านบาร์โค้ดจากรูปไม่ได้ กรุณาพิมพ์ตัวเลขแทน</div>'}
-    e.target.value='';
-  });
-}
 render();
 
 // ---------- Google Sheet (CSV) loader ----------
@@ -269,7 +341,7 @@ function csvParse(text){
 // long numbers can arrive as 1.8855790000018E+13 when the column is formatted as a number
 const numText=v=>{v=String(v??'').trim();return /^\d(\.\d+)?e\+\d+$/i.test(v)?Number(v).toFixed(0):v.replace(/\.0+$/,'')};
 function parseDate(s){
-  let m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/.exec(s);
+  let m=/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})(?:\s+(\d{1,2}):(\d{2}))?/.exec(s);
   if(m){let y=+m[3];if(y>2400)y-=543;return new Date(y,m[2]-1,+m[1],+(m[4]||0),+(m[5]||0))}
   m=/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/.exec(s);
   if(m)return new Date(+m[1],m[2]-1,+m[3],+(m[4]||0),+(m[5]||0));
@@ -329,6 +401,103 @@ $('setf').addEventListener('submit',e=>{e.preventDefault();const u=$('seturl').v
   else{$('setup').hidden=true;load(true)}
 });
 load();
+
+// ---------- เบิกสินค้า: ส่งเข้า Google Sheet ทันที ----------
+let lastFocus=null,wdItem=null,wdLoc='',sending=false,attempt=null,toastT;
+const lockedOv=o=>(o.id==='ovProfile'&&!profile)||(o.id==='ovItem'&&sending);
+function openOv(id,focusSel){lastFocus=document.activeElement;$(id).hidden=false;setTimeout(()=>{const f=$(id).querySelector(focusSel);f&&f.focus()},30)}
+function closeOv(id){$(id).hidden=true;if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(lockedOv(o))return;if(e.target===o||e.target.closest('[data-close]'))closeOv(o.id)}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.ov:not([hidden])').forEach(o=>{if(!lockedOv(o))closeOv(o.id)})});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('tr.rw')){e.preventDefault();openItem(e.target.dataset.i,e.target.dataset.l)}});
+function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3500)}
+const selLoc=()=>wdLoc;
+const maxOf=l=>{const x=wdItem&&wdItem.locs.find(r=>r.l===l);return x?x.m:0};
+function openItem(i,l){
+  if(!profile){openProfile();return}
+  const g=byItem.get(i);if(!g)return;wdItem=g;attempt=null;
+  $('wdTitle').textContent=g.d;
+  $('wdSub').textContent=`Item No ${g.i} · Barcode ${g.b}`;
+  if(!l||!g.locs.some(x=>x.l===l))return;wdLoc=l;
+  const m=maxOf(l);
+  $('wdLocBox').innerHTML=`<span class="c">${esc(l)}</span><span>เบิกได้ไม่เกิน <b>${m.toLocaleString()}</b></span>`;
+  $('wdQty').max=m;
+  $('wdQty').value='';$('wdNote').value='';$('wdErr').textContent='';
+  $('wdWho').innerHTML=`<div>ผู้เบิก: <b>${esc(profile.name)}</b><small>${esc(profText(profile))}</small></div><button type="button" id="wdProf">เปลี่ยน</button>`;
+  setSending(false);
+  openOv('ovItem','#wdQty');
+}
+$('wdWho').addEventListener('click',e=>{if(e.target.id==='wdProf'&&!sending){closeOv('ovItem');openProfile()}});
+document.querySelector('#fItem .qty').addEventListener('click',e=>{
+  const b=e.target.closest('[data-d]');if(!b||sending)return;
+  const m=maxOf(selLoc())||Infinity;
+  $('wdQty').value=Math.min(m,Math.max(1,(parseInt($('wdQty').value)||0)+Number(b.dataset.d)));
+  $('wdErr').textContent='';
+});
+function setSending(v){
+  sending=v;$('wdSend').disabled=v;$('wdSend').textContent=v?'กำลังส่งข้อมูล…':'เบิกและส่งข้อมูล';
+  $('fItem').querySelectorAll('input,.qty button,.gbtn').forEach(x=>x.disabled=v);
+}
+const pad2=n=>String(n).padStart(2,'0');
+$('fItem').addEventListener('submit',async e=>{
+  e.preventDefault();if(sending)return;
+  const g=wdItem,loc=selLoc(),q=Number($('wdQty').value),note=$('wdNote').value.trim();
+  const m=maxOf(loc);
+  if(!Number.isInteger(q)||q<1){$('wdErr').textContent='กรุณาใส่จำนวนที่เบิก (จำนวนเต็มตั้งแต่ 1 ขึ้นไป)';$('wdQty').focus();return}
+  if(q>m){$('wdErr').textContent=`เบิกเกินจำนวนในตำแหน่ง ${loc} ไม่ได้ (สูงสุด ${m})`;$('wdQty').value=m;$('wdQty').focus();return}
+  if(!WITHDRAW_URL){$('wdErr').textContent='ยังไม่ได้ตั้งค่า WITHDRAW_URL ใน index.html — แจ้งผู้ดูแลระบบ';return}
+  // same content retried after a failure keeps its doc number, so the Sheet never records it twice
+  const key=JSON.stringify([g.i,loc,q,note,profile.name,profile.dept,profile.sub]);
+  if(!attempt||attempt.key!==key){const d=new Date();attempt={key,docNo:`WD${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}-${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}-${Math.random().toString(36).slice(2,6).toUpperCase()}`}}
+  const payload={docNo:attempt.docNo,name:profile.name,dept:profile.dept,section:profile.sub,note,
+    store:(cur&&cur.stores&&cur.stores[0])||'',device:navigator.userAgent.slice(0,120),
+    items:[{itemNo:g.i,barcode:g.b,desc:g.d,location:loc,qty:q,max:m}]};
+  $('wdErr').textContent='';setSending(true);
+  try{
+    const res=await fetch(WITHDRAW_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+    let j;try{j=await res.json()}catch(_){throw new Error(res.ok?'ระบบรับข้อมูลตอบกลับไม่ถูกต้อง':'ระบบรับข้อมูลขัดข้อง (HTTP '+res.status+')')}
+    if(!j.ok)throw new Error(j.error||'Sheet ปฏิเสธข้อมูล');
+    setSending(false);attempt=null;closeOv('ovItem');
+    toast(`เบิกเรียบร้อย ✓ ${g.d} × ${q} จาก ${loc}`);
+    $('q').select();
+  }catch(x){
+    setSending(false);
+    $('wdErr').textContent='ส่งไม่สำเร็จ: '+(x.message||'เชื่อมต่อไม่ได้')+' — กดส่งอีกครั้งได้ (ไม่บันทึกซ้ำ)';
+  }
+});
+
+// ---------- profile ----------
+let profile=null;try{profile=JSON.parse(localStorage.getItem('tent_profile')||'null')}catch(e){}
+if(profile&&!(profile.name&&DEPTS[profile.dept]&&(!DEPTS[profile.dept].length||DEPTS[profile.dept].includes(profile.sub))))profile=null;
+const profText=p=>p.dept+(p.sub?' / '+p.sub:'');
+function showWho(){const b=$('whoBtn');if(!profile){b.hidden=true;return}b.hidden=false;b.textContent=`👤 ${profile.name} · ${profText(profile)}`;b.title='เปลี่ยนชื่อหรือแผนก'}
+function radios(name,list,sel){return list.map(v=>`<label><input type="radio" name="${name}" value="${esc(v)}"${v===sel?' checked':''}>${esc(v)}</label>`).join('')}
+function renderSub(dept,sel){
+  const subs=DEPTS[dept]||[];$('pSubWrap').hidden=!subs.length;
+  $('pSubLbl').textContent=`หมวดของ ${dept}`;$('pSub').innerHTML=radios('psub',subs,sel);
+}
+function openProfile(){
+  const p=profile||{};$('pName').value=p.name||'';$('pErr').textContent='';
+  $('pDept').innerHTML=radios('pdept',Object.keys(DEPTS),p.dept);renderSub(p.dept,p.sub);
+  $('pCancel').hidden=!profile;$('fProfile').querySelector('.sbtn').textContent=profile?'บันทึก':'เริ่มใช้งาน';
+  openOv('ovProfile','#pName');
+}
+$('pDept').addEventListener('change',e=>{if(e.target.name==='pdept'){renderSub(e.target.value,null);$('pErr').textContent=''}});
+$('fProfile').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('pName').value.trim().replace(/\s+/g,' ');
+  const dept=($('fProfile').querySelector('input[name=pdept]:checked')||{}).value;
+  const sub=($('fProfile').querySelector('input[name=psub]:checked')||{}).value||'';
+  if(name.length<2){$('pErr').textContent='กรุณาใส่ชื่อ';$('pName').focus();return}
+  if(!dept){$('pErr').textContent='กรุณาเลือกแผนก';return}
+  if(DEPTS[dept].length&&!sub){$('pErr').textContent=`กรุณาเลือกหมวดของ ${dept}`;return}
+  profile={name,dept,sub:DEPTS[dept].length?sub:''};
+  try{localStorage.setItem('tent_profile',JSON.stringify(profile));localStorage.removeItem('tent_cart');localStorage.removeItem('tent_doc')}catch(x){}
+  showWho();closeOv('ovProfile');
+});
+$('whoBtn').addEventListener('click',openProfile);
+showWho();
+if(!profile)openProfile();
 }
 
 </script>
