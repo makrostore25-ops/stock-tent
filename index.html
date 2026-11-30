@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stock ใน Tent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical floor tool, quick to read at arm's length under tent lighting
+   IDEA: the yellow shelf-location tag stuck on warehouse racking
+   PICTURE: the search box and the live list of item tags are the picture
+   COLOUR and TYPE: safety yellow field, near-black ink, white tags; IBM Plex Sans Thai, tabular numbers
+   LAYOUT: sticky yellow search band, zone chips, then tags in a responsive grid */
+:root{color-scheme:light dark;--bg:light-dark(#f3f2ee,#121416);--card:light-dark(#fff,#1c1f22);--ink:light-dark(#15181b,#eceae4);--mute:light-dark(#5d636a,#9aa1a8);--line:light-dark(#dedbd2,#30343a);--y:#ffd21f;--yi:#15181b;--hit:light-dark(#fff6c7,#3a3410)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #2a6df4;outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--y);color:var(--yi);padding:14px max(4vw,14px) 12px;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:1240px;margin:0 auto 10px}
+h1{margin:0;font-size:clamp(22px,4vw,32px);line-height:1.05;font-weight:700}
+.meta{font-size:13px;font-weight:500}
+.sbox{max-width:1240px;margin:0 auto;display:flex;gap:8px}
+.inp{flex:1;position:relative}
+.inp input{width:100%;height:56px;border:2px solid var(--yi);border-radius:10px;padding:0 48px 0 16px;font-size:18px;background:#fff;color:#15181b}
+.inp input::-webkit-search-cancel-button{display:none}
+.inp input::placeholder{color:#7b7f84}
+.clr{position:absolute;right:4px;top:4px;width:48px;height:48px;border:0;background:none;font-size:24px;cursor:pointer;color:#15181b;display:none}
+.btn{height:56px;padding:0 16px;border:2px solid var(--yi);border-radius:10px;background:var(--yi);color:var(--y);font-weight:600;cursor:pointer;white-space:nowrap}
+.btn input{display:none}
+main{max-width:1240px;margin:0 auto;padding:14px max(4vw,14px) 40px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:none;padding:0 14px;height:44px;cursor:pointer;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.count{margin-left:auto;color:var(--mute);font-size:14px}
+.zones{display:flex;gap:6px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:thin}
+.zones button{flex:none;height:40px;padding:0 12px;border:1.5px solid var(--line);border-radius:20px;background:var(--card);cursor:pointer;font-size:14px}
+.zones button b{font-weight:600}.zones button span{color:var(--mute);margin-left:4px}
+.zones button[aria-pressed=true]{background:var(--y);border-color:var(--yi);color:var(--yi)}
+.zones button[aria-pressed=true] span{color:var(--yi)}
+.note{background:var(--hit);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.note button{border:1.5px solid var(--ink);background:none;border-radius:8px;height:36px;padding:0 10px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;align-items:start}
+.tag{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.tag.ex{border:2px solid var(--yi);box-shadow:0 0 0 4px var(--y)}
+.nm{font-size:18px;font-weight:600;line-height:1.3}
+.ids{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute)}
+.ids b{color:var(--ink);font-weight:600}
+mark{background:var(--y);color:#15181b;border-radius:3px;padding:0 1px}
+.locs{display:flex;flex-wrap:wrap;gap:6px}
+.loc{display:inline-flex;align-items:stretch;border:1.5px solid var(--yi);border-radius:7px;overflow:hidden;cursor:pointer;background:none;padding:0;min-height:36px;font-size:15px}
+:root:not([data-theme=light]) .loc{border-color:light-dark(#15181b,#ffd21f)}
+.loc .c{background:var(--y);color:#15181b;font-weight:700;padding:5px 9px;display:flex;align-items:center}
+.loc .q{padding:5px 8px;color:var(--mute);font-size:13px;display:flex;align-items:center;white-space:nowrap}
+.sum{font-size:13px;color:var(--mute);border-top:1px dashed var(--line);padding-top:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;font-weight:600;color:var(--mute);background:var(--bg)}
+td.n{text-align:right;white-space:nowrap}
+tr.rw{cursor:pointer}tr.rw:hover td{background:var(--hit)}
+.lc{font-weight:700;white-space:nowrap}
+.empty{text-align:center;padding:48px 16px;color:var(--mute)}
+.empty b{display:block;font-size:20px;color:var(--ink);margin-bottom:4px}
+.more{display:block;margin:16px auto 0;height:44px;padding:0 20px;border:1.5px solid var(--ink);border-radius:10px;background:none;cursor:pointer}
+.adm{height:56px;padding:0 14px;border:2px solid var(--yi);border-radius:10px;background:#fff;color:#15181b;font-weight:600;cursor:pointer;white-space:nowrap}
+.panel{max-width:1240px;margin:14px auto 0;padding:0 max(4vw,14px)}
+.pbox{background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:16px 18px;display:grid;gap:12px}
+.pbox h2{margin:0;font-size:20px;line-height:1.2}
+.pbox p{margin:0;color:var(--mute);font-size:15px}
+.drop{display:flex;align-items:center;justify-content:center;gap:8px;min-height:88px;border:2px dashed var(--line);border-radius:10px;cursor:pointer;text-align:center;padding:12px;font-weight:500}
+.drop.on{border-color:var(--ink);background:var(--hit)}
+.drop input{display:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.stats div{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--mute)}
+.stats b{display:block;font-size:22px;color:var(--ink);line-height:1.2}
+.stats i{font-style:normal;font-size:13px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts button{height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:none;cursor:pointer;font-weight:600}
+.acts .go{background:var(--ink);color:var(--bg)}
+.acts button:disabled{opacity:.45;cursor:default}
+.msg{font-size:15px;padding:8px 12px;border-radius:8px;background:var(--hit)}
+.msg.err{background:light-dark(#fde2e1,#4a1a19)}
+.chg{font-size:14px;color:var(--mute);max-height:140px;overflow:auto}
+.status{font-size:13px;font-weight:500}
+.foot{margin-top:24px;font-size:13px;color:var(--mute)}
+@media(max-width:600px){.btn .t{display:none}.btn{padding:0 14px}.count{width:100%;margin-left:0}
+table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7em;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.tag{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>Stock ใน Tent</h1><div class="meta"><span id="meta"></span> <span class="status" id="stat"></span></div></div>
+  <form class="sbox" id="f" autocomplete="off">
+    <div class="inp">
+      <input id="q" type="search" inputmode="search" placeholder="ค้นหา Item No / Barcode / ชื่อสินค้า / ตำแหน่ง" aria-label="ค้นหา" autofocus enterkeyhint="search">
+      <button type="button" class="clr" id="clr" aria-label="ล้างคำค้น">×</button>
+    </div>
+    <button type="button" class="adm" id="refresh" title="โหลดข้อมูลล่าสุดจาก Sheet" aria-label="โหลดข้อมูลใหม่">↻</button>
+    <label class="btn" id="scan" hidden title="ถ่ายรูปบาร์โค้ด"><input type="file" accept="image/*" capture="environment" id="file">📷<span class="t"> สแกน</span></label>
+  </form>
+</header>
+<section class="panel" id="setup" hidden>
+  <div class="pbox">
+    <h2>ตั้งค่าแหล่งข้อมูล</h2>
+    <p>วางลิงก์ CSV ของ Google Sheet (File → Share → Publish to web → เลือกแท็บ ItemLocation → CSV) หรือแก้ค่า <b>SHEET_CSV_URL</b> ในไฟล์ index.html เพื่อให้ทุกเครื่องใช้ลิงก์เดียวกัน</p>
+    <form class="acts" id="setf"><input id="seturl" type="url" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?gid=0&single=true&output=csv" style="flex:1;min-width:240px;height:44px;border:1.5px solid var(--ink);border-radius:10px;padding:0 12px;font-size:16px;background:var(--card)"><button type="submit" class="go">บันทึก</button></form>
+    <div id="setmsg"></div>
+  </div>
+</section>
+<main>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="มุมมอง">
+      <button type="button" data-v="item" aria-pressed="true">ตามสินค้า</button>
+      <button type="button" data-v="loc" aria-pressed="false">ตามตำแหน่ง</button>
+    </div>
+    <div class="count" id="count"></div>
+  </div>
+  <div class="zones" id="zones" role="group" aria-label="โซน"></div>
+  <div id="note"></div>
+  <div id="out"></div>
+  <p class="foot">Max = จำนวนสูงสุดที่วางได้ในตำแหน่งนั้น (จาก Google Sheet ItemLocation) ไม่ใช่ยอดคงเหลือจริง · กดที่ตำแหน่งเพื่อดูสินค้าทั้งหมดในช่องนั้น · ใช้เครื่องยิงบาร์โค้ดยิงลงช่องค้นหาได้เลย · <button type="button" id="openSetup" style="border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;padding:0;font-size:13px">ตั้งค่าแหล่งข้อมูล</button></p>
+</main>
+<script>
+{
+// ===== ตั้งค่า: วางลิงก์ CSV ของ Google Sheet (Publish to web → CSV) ระหว่างเครื่องหมายคำพูด =====
+const SHEET_CSV_URL = '';
+// ==========================================================================================
+// Row: {z zone, l location, i itemNo, b barcode, d desc, m maxQty, t updated}
+let loadErr='',rows=[],byItem=new Map(),items=[],zones=[],zc={},cur=null,loaded=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st={q:'',view:'item',zone:'',loc:'',lim:60};
+try{const v=localStorage.getItem('tent_view');if(v==='loc'||v==='item')st.view=v}catch(e){}
+const TH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const fmtAt=iso=>{const d=new Date(iso);if(isNaN(d))return '';return `${d.getDate()} ${TH[d.getMonth()]} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} น.`};
+
+function setData(arr){
+  rows=arr.map(r=>({z:String(r[0]),l:String(r[1]),i:String(r[2]),b:String(r[3]),d:String(r[4]),m:Number(r[5])||0,t:String(r[6]||'')}));
+  byItem=new Map();
+  for(const r of rows){let g=byItem.get(r.i);if(!g){g={i:r.i,b:r.b,d:r.d,locs:[]};byItem.set(r.i,g)}g.locs.push(r)}
+  items=[...byItem.values()];
+  for(const g of items){g.locs.sort((a,b)=>a.l.localeCompare(b.l));g.max=g.locs.reduce((s,x)=>s+x.m,0)}
+  zones=[...new Set(rows.map(r=>r.z))].sort();
+  zc={};for(const r of rows)zc[r.z]=(zc[r.z]||0)+1;
+  if(st.zone&&!zc[st.zone])st.zone='';
+}
+function setMeta(){
+  if(!cur){$('meta').textContent='';return}
+  const st=[...new Set(cur.stores||[])].join(', ');
+  $('meta').textContent=`${st?'Store '+st+' · ':''}${items.length} รายการ · ${rows.length} ตำแหน่ง${cur.latest?' · แก้ไขล่าสุด '+cur.latest:''}`;
+  $('stat').textContent=cur.at?`· โหลด ${fmtAt(cur.at)}${cur.cached?' (ข้อมูลเก่าในเครื่อง)':''}`:'';
+}
+
+// barcode core: 13-digit EAN without check digit, or the same 12 digits inside a 14-digit case code
+const core=s=>s.length===14?s.slice(1,13):s.length===13?s.slice(0,12):null;
+const norm=s=>s.toLowerCase().replace(/\s+/g,'');
+function match(r,q){
+  if(r.i===q||r.b===q)return 3;
+  if(/^\d{13,14}$/.test(q)&&core(q)===core(r.b))return 3;
+  if(r.l.toLowerCase()===q)return 3;
+  if(r.i.startsWith(q)||r.b.includes(q)||r.l.toLowerCase().startsWith(q))return 2;
+  if(norm(r.d).includes(q))return 1;
+  return 0;
+}
+function hl(text,q){
+  const t=String(text);if(!q)return esc(t);
+  const k=t.toLowerCase().indexOf(q);if(k<0)return esc(t);
+  return esc(t.slice(0,k))+'<mark>'+esc(t.slice(k,k+q.length))+'</mark>'+esc(t.slice(k+q.length));
+}
+function filtered(){
+  const q=norm(st.q);
+  let rs=rows.filter(r=>(!st.zone||r.z===st.zone)&&(!st.loc||r.l===st.loc));
+  if(q)rs=rs.map(r=>(r._s=match(r,q),r)).filter(r=>r._s>0);else rs.forEach(r=>r._s=0);
+  return {q,rs};
+}
+function renderZones(){
+  $('zones').innerHTML=!rows.length?'':[`<button type="button" data-z="" aria-pressed="${!st.zone}"><b>ทุกโซน</b><span>${rows.length}</span></button>`]
+   .concat(zones.map(z=>`<button type="button" data-z="${esc(z)}" aria-pressed="${st.zone===z}"><b>${esc(z)}</b><span>${zc[z]}</span></button>`)).join('');
+}
+function render(){
+  $('clr').style.display=st.q?'block':'none';
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.view));
+  renderZones();setMeta();
+  $('note').innerHTML=st.loc?`<div class="note">กำลังดูตำแหน่ง <b>${esc(st.loc)}</b><button type="button" id="unloc">ดูทุกตำแหน่ง</button></div>`:'';
+  const out=$('out');
+  if(!rows.length){
+    $('count').textContent='';
+    out.innerHTML=loaded?`<div class="empty"><b>ยังไม่มีข้อมูล Stock</b>${esc(loadErr||'ตรวจว่า Google Sheet มีข้อมูลในแท็บ ItemLocation')}</div>`
+      :`<div class="empty" id="loading"><b>กำลังโหลดข้อมูล…</b></div>`;
+    return;
+  }
+  const {q,rs}=filtered();
+  if(!rs.length){
+    $('count').textContent='ไม่พบ';
+    out.innerHTML=`<div class="empty"><b>ไม่พบสินค้า “${esc(st.q)}”</b>ลองตรวจ Item No หรือ Barcode อีกครั้ง${st.zone?' หรือเลือก “ทุกโซน”':''}</div>`;return;
+  }
+  if(st.view==='item'){
+    const m=new Map();
+    for(const r of rs){let g=m.get(r.i);if(!g){g={...byItem.get(r.i),hit:[],s:0};m.set(r.i,g)}g.hit.push(r);g.s=Math.max(g.s,r._s)}
+    let gs=[...m.values()];
+    gs.sort((a,b)=>(q?b.s-a.s:0)||a.d.localeCompare(b.d,'th'));
+    $('count').textContent=`${gs.length} รายการ · ${rs.length} ตำแหน่ง`;
+    const shown=gs.slice(0,st.lim);
+    out.innerHTML='<div class="grid">'+shown.map(g=>{
+      const all=g.locs,hitSet=new Set(g.hit.map(x=>x.l));
+      const partial=st.zone||st.loc;
+      const ls=partial?all.filter(x=>hitSet.has(x.l)):all;
+      return `<article class="tag${g.s===3?' ex':''}">
+        <div class="nm">${hl(g.d,q)}</div>
+        <div class="ids"><span>Item No <b>${hl(g.i,q)}</b></span><span>Barcode <b>${hl(g.b,q)}</b></span></div>
+        <div class="locs">${ls.map(x=>`<button type="button" class="loc" data-l="${esc(x.l)}" title="ปรับปรุง ${esc(x.t)}"><span class="c">${esc(x.l)}</span><span class="q">Max ${x.m}</span></button>`).join('')}</div>
+        <div class="sum"><span>${all.length} ตำแหน่ง${partial&&ls.length<all.length?` (แสดง ${ls.length})`:''}</span><span>Max รวม ${g.max.toLocaleString()}</span></div>
+      </article>`}).join('')+'</div>'+(gs.length>st.lim?`<button type="button" class="more" id="more">แสดงเพิ่ม (${gs.length-st.lim})</button>`:'');
+  }else{
+    const ls=[...rs].sort((a,b)=>(q?b._s-a._s:0)||a.l.localeCompare(b.l)||a.d.localeCompare(b.d,'th'));
+    $('count').textContent=`${ls.length} ตำแหน่ง`;
+    const lim=st.lim*4,shown=ls.slice(0,lim);
+    out.innerHTML=`<table class="stack"><thead><tr><th>ตำแหน่ง</th><th>สินค้า</th><th>Item No</th><th>Barcode</th><th style="text-align:right">Max</th><th>ปรับปรุง</th></tr></thead><tbody>${
+      shown.map(r=>`<tr class="rw" data-l="${esc(r.l)}"><td class="lc">${hl(r.l,q)}</td><td>${hl(r.d,q)}</td><td>${hl(r.i,q)}</td><td>${hl(r.b,q)}</td><td class="n">${r.m}</td><td>${esc(r.t.slice(0,10))}</td></tr>`).join('')
+    }</tbody></table>`+(ls.length>lim?`<button type="button" class="more" id="more">แสดงเพิ่ม (${ls.length-lim})</button>`:'');
+  }
+}
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i++;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe($('out'),{childList:true,subtree:true});
+
+let tm;
+$('q').addEventListener('input',e=>{st.q=e.target.value.trim();st.lim=60;st.loc='';clearTimeout(tm);tm=setTimeout(render,80)});
+$('f').addEventListener('submit',e=>{e.preventDefault();clearTimeout(tm);st.q=$('q').value.trim();st.loc='';render();$('q').select()});
+$('clr').addEventListener('click',()=>{$('q').value='';st.q='';st.loc='';render();$('q').focus()});
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.view=b.dataset.v;st.lim=60;try{localStorage.setItem('tent_view',st.view)}catch(x){}render()});
+$('zones').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.zone=b.dataset.z;st.loc='';st.lim=60;render()});
+document.addEventListener('click',e=>{
+  if(e.target.id==='more'){st.lim+=60;render();return}
+  if(e.target.id==='unloc'){st.loc='';render();return}
+  const l=e.target.closest('.loc,tr.rw');
+  if(l){st.loc=l.dataset.l;st.q='';$('q').value='';st.zone='';st.view='loc';render();window.scrollTo({top:0,behavior:'smooth'})}
+});
+if('BarcodeDetector' in window){
+  $('scan').hidden=false;
+  $('file').addEventListener('change',async e=>{
+    const f=e.target.files[0];if(!f)return;
+    try{
+      const det=new BarcodeDetector();const bmp=await createImageBitmap(f);const r=await det.detect(bmp);
+      if(r.length){$('q').value=r[0].rawValue;st.q=r[0].rawValue;st.loc='';render()}
+      else $('note').innerHTML='<div class="note">อ่านบาร์โค้ดจากรูปไม่ได้ ลองถ่ายใหม่ให้ชัดขึ้น หรือพิมพ์ตัวเลขแทน</div>';
+    }catch(x){$('note').innerHTML='<div class="note">อุปกรณ์นี้อ่านบาร์โค้ดจากรูปไม่ได้ กรุณาพิมพ์ตัวเลขแทน</div>'}
+    e.target.value='';
+  });
+}
+render();
+
+// ---------- Google Sheet (CSV) loader ----------
+function csvParse(text){
+  const out=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;
+    else if(c===','){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);out.push(row);row=[];f=''}
+    else f+=c;
+  }
+  if(f!==''||row.length){row.push(f);out.push(row)}
+  return out;
+}
+// long numbers can arrive as 1.8855790000018E+13 when the column is formatted as a number
+const numText=v=>{v=String(v??'').trim();return /^\d(\.\d+)?e\+\d+$/i.test(v)?Number(v).toFixed(0):v.replace(/\.0+$/,'')};
+function parseDate(s){
+  let m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/.exec(s);
+  if(m){let y=+m[3];if(y>2400)y-=543;return new Date(y,m[2]-1,+m[1],+(m[4]||0),+(m[5]||0))}
+  m=/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/.exec(s);
+  if(m)return new Date(+m[1],m[2]-1,+m[3],+(m[4]||0),+(m[5]||0));
+  return null;
+}
+function toRows(aoa){
+  let h=-1,ix={};
+  for(let r=0;r<Math.min(15,aoa.length);r++){
+    const hd=aoa[r].map(x=>String(x).trim().toLowerCase());
+    if(hd.includes('item no')&&hd.includes('location')){h=r;
+      for(const [k,n] of Object.entries({store:'store',loc:'loc',location:'location',item:'item no',barcode:'barcode',desc:'item desc',max:'max qty',date:'date'}))ix[k]=hd.indexOf(n);break}
+  }
+  if(h<0)throw new Error('ไม่พบหัวคอลัมน์ “Item No” และ “Location” ใน Sheet — ตรวจว่าวางข้อมูลพร้อมหัวตารางในแท็บที่ publish ไว้');
+  const out=[],stores=[];let latest=null;
+  const g=(r,k)=>ix[k]>=0?String(r[ix[k]]??'').trim():'';
+  for(const r of aoa.slice(h+1)){
+    const l=g(r,'location'),i=numText(g(r,'item'));
+    if(!l||!i)continue;
+    const t=g(r,'date'),d=parseDate(t);
+    if(d&&(!latest||d>latest))latest=d;
+    if(g(r,'store'))stores.push(numText(g(r,'store')));
+    out.push([g(r,'loc')||l.split('-')[0],l,i,numText(g(r,'barcode')),g(r,'desc'),Number(g(r,'max').replace(/,/g,''))||0,
+      d?`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`:t]);
+  }
+  return {out,stores,latest:latest?`${latest.getDate()} ${TH[latest.getMonth()]} ${latest.getFullYear()}`:''};
+}
+const pad=n=>String(n).padStart(2,'0');
+function csvUrl(){let u='';try{u=localStorage.getItem('tent_csv')||''}catch(e){}return SHEET_CSV_URL||u}
+let busy=false,lastLoad=0;
+async function load(manual){
+  const url=csvUrl();
+  if(!url){loaded=true;$('setup').hidden=false;loadErr='ยังไม่ได้ตั้งค่าลิงก์ Google Sheet';render();return}
+  if(busy)return;busy=true;$('refresh').disabled=true;$('stat').textContent='· กำลังโหลดจาก Sheet…';
+  try{
+    const res=await fetch(url+(url.includes('?')?'&':'?')+'_t='+Date.now(),{cache:'no-store'});
+    if(!res.ok)throw new Error('โหลด Sheet ไม่ได้ (HTTP '+res.status+') — ตรวจว่า Publish to web แล้ว');
+    const text=await res.text();
+    if(/^\s*<(!doctype|html)/i.test(text))throw new Error('ลิงก์นี้ไม่ใช่ CSV — ใช้ลิงก์จาก Publish to web แบบ CSV');
+    const r=toRows(csvParse(text.replace(/^\ufeff/,'')));
+    cur={stores:r.stores,latest:r.latest,at:new Date().toISOString()};
+    setData(r.out);loadErr='';loaded=true;lastLoad=Date.now();
+    try{localStorage.setItem('tent_cache',JSON.stringify({cur,rows:r.out}))}catch(e){}
+    render();
+  }catch(e){
+    loadErr=e.message||'โหลดข้อมูลไม่สำเร็จ';loaded=true;
+    if(rows.length){render();$('stat').textContent='· '+loadErr+' (แสดงข้อมูลเดิม)'}else render();
+  }finally{busy=false;$('refresh').disabled=false}
+}
+try{const c=JSON.parse(localStorage.getItem('tent_cache')||'null');if(c&&c.rows&&c.rows.length){cur={...c.cur,cached:true};setData(c.rows);render()}}catch(e){}
+$('refresh').addEventListener('click',()=>load(true));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastLoad>5*60e3)load()});
+$('openSetup').addEventListener('click',()=>{$('setup').hidden=false;$('seturl').value=csvUrl();$('setup').scrollIntoView({behavior:'smooth'})});
+$('setf').addEventListener('submit',e=>{e.preventDefault();const u=$('seturl').value.trim();
+  if(!/^https:\/\//.test(u)){$('setmsg').innerHTML='<div class="msg err">ลิงก์ต้องขึ้นต้นด้วย https://</div>';return}
+  try{localStorage.setItem('tent_csv',u)}catch(x){}
+  if(SHEET_CSV_URL)$('setmsg').innerHTML='<div class="msg">ไฟล์นี้ตั้งค่า SHEET_CSV_URL ไว้แล้ว ลิงก์ในไฟล์จะถูกใช้ก่อน</div>';
+  else{$('setup').hidden=true;load(true)}
+});
+load();
+}
+
+</script>
+</body>
+</html>
